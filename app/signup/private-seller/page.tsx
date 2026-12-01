@@ -8,7 +8,6 @@ import {
   loadSignupDraftFromKeys,
   saveSignupDraft,
 } from "@/lib/signup-drafts";
-import { supabaseBrowser } from "@/lib/supabase/browser";
 
 type FormState = {
   email: string;
@@ -36,7 +35,6 @@ const INITIAL_FORM: FormState = {
 
 export default function PrivateSellerSignupPage() {
   const router = useRouter();
-  const supabase = useMemo(() => supabaseBrowser(), []);
 
   const [draftSessionId] = useState(() => getSignupDraftSessionId("seller"));
   const [step, setStep] = useState(() => {
@@ -137,16 +135,21 @@ export default function PrivateSellerSignupPage() {
         popia_consent: form.popia_consent,
       };
 
-      const { error: signUpError } = await supabase.auth.signUp({
-        email: form.email.trim(),
-        password: form.password,
-        options: {
+      const response = await fetch("/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.email.trim(),
+          password: form.password,
           emailRedirectTo: confirmationRedirect(),
           data: payload,
-        },
+        }),
       });
 
-      if (signUpError) throw new Error(signUpError.message);
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error ?? "Could not create account.");
+      }
 
       clearSignupDraft([...draftKeys, `${DRAFT_KEY}:step:${draftSessionId}`]);
 
