@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
-import ListingsClient, { type PublicListing } from "./listings/ListingsClient";
+import { ListingCard, type PublicListing } from "./listings/ListingsClient";
 import { TechCard, TechFooter } from "@/components/TechPage";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,22 @@ const paths = [
     title: "Working in property?",
     body: "Turn property enquiries into better-qualified, better-timed conversations.",
     href: "/for-agents",
-    label: "HeyMies for agents",
+    label: "HeyMies for real estate agents",
+  },
+];
+
+const journey = [
+  {
+    title: "Mia follows up",
+    body: "Mia learns what the buyer needs, what they can spend and when they want to move. If they’re still exploring, she keeps the conversation going.",
+  },
+  {
+    title: "HeyMies qualifies the enquiry",
+    body: "HeyMies checks how well the buyer’s needs and budget fit the specific property they enquired about and whether they’re ready for the next step.",
+  },
+  {
+    title: "The real estate agent takes over",
+    body: "With the buyer’s agreement, the real estate agent receives the enquiry and the relevant details so they can speak to the buyer, arrange a viewing and take the sale forward.",
   },
 ];
 
@@ -36,7 +51,6 @@ function supabasePublic() {
 
 export default async function HomePage() {
   let listings: PublicListing[] = [];
-  let error: string | null = null;
 
   try {
     const { data, error: loadError } = await supabasePublic()
@@ -46,47 +60,67 @@ export default async function HomePage() {
       )
       .eq("status", "active")
       .order("created_at", { ascending: false })
-      .limit(60);
+      .limit(3);
 
-    if (loadError) error = loadError.message;
-    else listings = (data ?? []) as PublicListing[];
-  } catch (loadError: unknown) {
-    error = loadError instanceof Error ? loadError.message : "Could not load listings.";
+    if (!loadError) listings = (data ?? []) as PublicListing[];
+  } catch {
+    // The enquiry journey remains available if the listing preview cannot load.
   }
 
   return (
     <main className="tech-page">
       <section className="tech-hero border-b border-white/10">
         <div className="mx-auto max-w-6xl px-4 py-10 text-center md:py-12">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">
-            HeyMies property marketplace
-          </p>
-          <h1 className="mt-3 text-4xl font-semibold leading-tight text-white md:text-5xl">
-            Find a place that fits.
+          <h1 className="mx-auto max-w-3xl text-3xl font-semibold leading-tight text-white sm:text-4xl md:text-5xl">
+            From property enquiry to a real estate agent.
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-slate-300 md:text-lg">
-            Browse homes for sale and to rent, then let HeyMies help you take the next step.
+            Mia follows up with buyers to understand what they’re looking for, their budget and when they want to move. HeyMies uses that information to qualify the enquiry for the property they asked about. When the buyer is ready and agrees to share their details, the real estate agent takes over.
           </p>
-        </div>
-      </section>
-
-      <section className="tech-section-alt">
-        <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
-          <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="tech-kicker">Homes on HeyMies</p>
-              <h2 className="mt-2 text-2xl font-semibold text-slate-950">
-                Browse available properties
-              </h2>
-            </div>
-            <Link href="/signup/buyer" className="text-sm font-semibold text-emerald-700 hover:text-emerald-800">
-              Create a buyer profile
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="#enquiry-journey" className="tech-button-primary rounded-xl px-5 py-3 text-sm font-semibold">
+              See how it works
+            </Link>
+            <Link href="/listings" className="rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15">
+              Browse listings
             </Link>
           </div>
-
-          <ListingsClient initialListings={listings} initialError={error} compact />
         </div>
       </section>
+
+      <section id="enquiry-journey" className="tech-section-alt scroll-mt-24">
+        <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
+          <h2 className="text-2xl font-semibold text-slate-950">What happens after you click Enquire?</h2>
+          <ol className="mt-5 grid gap-4 md:grid-cols-3">
+            {journey.map((step, index) => (
+              <li key={step.title}>
+                <TechCard>
+                  <p className="tech-kicker">Step {index + 1}</p>
+                  <h3 className="mt-2 text-lg font-semibold text-slate-950">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-700">{step.body}</p>
+                </TechCard>
+              </li>
+            ))}
+          </ol>
+          <Link href="/for-agents" className="mt-5 inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+            See how it works for real estate agents
+          </Link>
+        </div>
+      </section>
+
+      {listings.length > 0 && (
+        <section className="tech-section">
+          <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
+            <h2 className="text-2xl font-semibold text-slate-950">Available properties on HeyMies</h2>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {listings.map((listing) => <ListingCard key={listing.id} listing={listing} />)}
+            </div>
+            <Link href="/listings" className="mt-5 inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+              View all listings
+            </Link>
+          </div>
+        </section>
+      )}
 
       <section className="tech-section">
         <div className="mx-auto max-w-6xl px-4 py-14 md:py-16">
@@ -97,7 +131,7 @@ export default async function HomePage() {
             </h2>
             <p className="mt-4 leading-7 text-slate-700">
               HeyMies helps buyers find the right fit, sellers present their homes,
-              and agents focus on the conversations that matter.
+              and real estate agents focus on the conversations that matter.
             </p>
           </div>
 

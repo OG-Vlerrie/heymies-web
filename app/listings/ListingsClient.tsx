@@ -353,7 +353,7 @@ function FilterSelect({
   );
 }
 
-function ListingCard({ listing }: { listing: PublicListing }) {
+export function ListingCard({ listing }: { listing: PublicListing }) {
   const isRent = listing.sale_type === "rent";
   const price = isRent ? listing.price_per_month : listing.price;
   const image = listing.cover_image || listing.images?.find(Boolean) || null;
