@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Suspense } from "react";
 import "./globals.css";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
@@ -29,6 +30,7 @@ export default function RootLayout({
         </Suspense>
         <Header />
         {children}
+        <Analytics />
       </body>
     </html>
   );

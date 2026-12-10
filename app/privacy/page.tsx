@@ -18,6 +18,10 @@ const sections = [
     body: "Users can manage marketing, Mia nurture, and match alert emails from the email preferences page or unsubscribe links included in HeyMies emails.",
   },
   {
+    title: "Website Analytics",
+    body: "We use Vercel Web Analytics to understand aggregate website usage and improve HeyMies. It records anonymous page-view information such as the page visited, referrer, approximate location, browser, operating system, and device type. Vercel Web Analytics does not use cookies, associate these analytics with an individual, or track visitors across websites.",
+  },
+  {
     title: "POPIA And User Rights",
     body: "HeyMies is being built for South African property workflows and should be operated in line with POPIA. Users may ask to access, correct, or delete their personal information by contacting HeyMies support.",
   },
